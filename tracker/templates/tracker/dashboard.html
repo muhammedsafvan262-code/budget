@@ -1,0 +1,75 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Dashboard | Budget Tracker{% endblock %}
+{% block content %}
+<div class="page-heading dashboard-heading">
+    <div>
+        <p class="eyebrow">YOUR MONTH AT A GLANCE</p>
+        <h1>{{ month_name }} {{ year }}</h1>
+        <p class="muted">A clear picture of your money so far.</p>
+    </div>
+    <div class="dashboard-actions">
+        <a class="button secondary-button" href="{% url 'set_monthly_income' %}?month={{ month }}&year={{ year }}">Set income</a>
+        <a class="button" href="{% url 'add_expense' %}">+ Add expense</a>
+    </div>
+</div>
+
+<section class="summary-grid" aria-label="This month's totals">
+    <article class="summary-card"><span>Monthly income</span><strong>{{ income|floatformat:2 }}</strong></article>
+    <article class="summary-card"><span>Total spent</span><strong>{{ spent|floatformat:2 }}</strong></article>
+    <article class="summary-card balance-card"><span>Money left</span><strong>{{ balance|floatformat:2 }}</strong></article>
+</section>
+
+<section class="card dashboard-chart-card">
+    <div class="section-heading">
+        <div><p class="eyebrow">WHERE IT GOES</p><h2>Spending by category</h2></div>
+        <a class="text-link" href="{% url 'monthly_report' %}">View monthly report</a>
+    </div>
+    {% if spent %}
+        <div class="chart-wrap"><canvas id="categoryChart" aria-label="Spending by category doughnut chart" role="img"></canvas></div>
+    {% else %}
+        <div class="chart-empty">
+            <p>No spending recorded for {{ month_name }} yet.</p>
+            <a href="{% url 'expense_list' %}">View your expense list</a>
+        </div>
+    {% endif %}
+</section>
+
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_values|json_script:"chart-values" }}
+{% if spent %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const categoryLabels = JSON.parse(document.getElementById("chart-labels").textContent);
+        const categoryValues = JSON.parse(document.getElementById("chart-values").textContent);
+        const chartColors = ["#197b61", "#e3a84d", "#718bd1", "#d77966", "#8a76b6"];
+
+        new Chart(document.getElementById("categoryChart"), {
+            type: "doughnut",
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    data: categoryValues,
+                    backgroundColor: chartColors,
+                    borderColor: "#ffffff",
+                    borderWidth: 4,
+                    hoverOffset: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "64%",
+                plugins: {
+                    legend: { position: "right", labels: { usePointStyle: true, padding: 18 } },
+                    tooltip: {
+                        callbacks: {
+                            // Add a readable amount to each category's tooltip.
+                            label: (context) => ` ${context.label}: ${Number(context.raw).toFixed(2)}`
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+{% endif %}
+{% endblock %}

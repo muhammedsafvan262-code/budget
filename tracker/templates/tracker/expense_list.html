@@ -1,0 +1,44 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Expenses | Budget Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR SPENDING</p>
+        <h1>Expenses</h1>
+        <p class="muted">A simple view of what you spend each day.</p>
+    </div>
+    <a class="button" href="{% url 'add_expense' %}">+ Add expense</a>
+</div>
+
+{% if groups %}
+    {% for group in groups %}
+        <section class="day-card">
+            <div class="day-heading">
+                <h2>{{ group.date|date:"l, F j, Y" }}</h2>
+                <p>Daily total <strong>{{ group.total|floatformat:2 }}</strong></p>
+            </div>
+            <div class="expense-rows">
+                {% for expense in group.expenses %}
+                    <article class="expense-row">
+                        <div>
+                            <h3>{{ expense.item_name }}</h3>
+                            <span class="category">{{ expense.category }}</span>
+                        </div>
+                        <div class="expense-actions">
+                            <strong class="price">{{ expense.price|floatformat:2 }}</strong>
+                            <a href="{% url 'edit_expense' expense.id %}">Edit</a>
+                            <a class="delete-link" href="{% url 'delete_expense' expense.id %}">Delete</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+{% else %}
+    <section class="card empty-state">
+        <h2>No expenses yet</h2>
+        <p class="muted">Add your first expense to start tracking your spending.</p>
+        <a class="button" href="{% url 'add_expense' %}">Add an expense</a>
+    </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Monthly income | Budget Tracker{% endblock %}
+{% block content %}
+<section class="card form-card">
+    <p class="eyebrow">MONTHLY BUDGET</p>
+    <h1>Set your income</h1>
+    <p class="muted">Enter your income for a month. Saving it again updates that month.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="error">{{ field.errors|join:', ' }}</p>{% endif %}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors|join:', ' }}</p>{% endif %}
+        <div class="form-actions">
+            <button class="button" type="submit">Save income</button>
+            <a class="text-link" href="{% url 'monthly_report' %}">View report</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

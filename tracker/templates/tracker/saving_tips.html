@@ -1,0 +1,70 @@
+{% extends 'tracker/base.html' %}
+{% block title %}AI Saving Tips | Budget Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">A FRIENDLY BUDGET COACH</p>
+        <h1>AI Saving Advisor</h1>
+        <p class="muted">Get practical ideas based on your spending in {{ month_name }} {{ year }}.</p>
+    </div>
+    <a class="button secondary-button" href="{% url 'monthly_report' %}?month={{ month }}&year={{ year }}">View report</a>
+</div>
+
+<form class="month-picker card" method="get">
+    <div class="form-field">
+        <label for="month">Month</label>
+        <select id="month" name="month">
+            {% for number, label in month_choices %}
+                <option value="{{ number }}" {% if number == month %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-field">
+        <label for="year">Year</label>
+        <input id="year" name="year" type="number" min="1900" max="9999" value="{{ year }}">
+    </div>
+    <button class="button secondary-button" type="submit">Choose month</button>
+</form>
+
+<section class="card advisor-card">
+    <div class="advisor-summary">
+        <div>
+            <span>Monthly income</span>
+            <strong>{{ income|floatformat:2 }}</strong>
+        </div>
+        <div>
+            <span>Total spent</span>
+            <strong>{{ spent|floatformat:2 }}</strong>
+        </div>
+    </div>
+    <div class="advisor-categories">
+        <h2>Category spending</h2>
+        {% for category in categories %}
+            <div class="category-total">
+                <span>{{ category.name }}</span>
+                <strong>{{ category.total|floatformat:2 }}</strong>
+            </div>
+        {% endfor %}
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="month" value="{{ month }}">
+        <input type="hidden" name="year" value="{{ year }}">
+        <button class="button" type="submit">Get Saving Tips</button>
+    </form>
+</section>
+
+{% if error_message %}
+    <section class="advisor-response advisor-error" role="alert">
+        <h2>Couldn’t get tips yet</h2>
+        <p>{{ error_message }}</p>
+    </section>
+{% endif %}
+{% if tips %}
+    <section class="advisor-response" aria-live="polite">
+        <p class="eyebrow">YOUR PERSONALIZED IDEAS</p>
+        <h2>Small changes can add up</h2>
+        <div class="tips-text">{{ tips|linebreaksbr }}</div>
+    </section>
+{% endif %}
+{% endblock %}

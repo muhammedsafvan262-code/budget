@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Budget Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tracker/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'dashboard' %}">Budget Tracker</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'monthly_report' %}">Monthly report</a>
+            <a href="{% url 'saving_tips' %}">AI tips</a>
+            <a href="{% url 'set_monthly_income' %}">Set income</a>
+            <a href="{% url 'expense_list' %}">Expenses</a>
+            <a class="nav-button" href="{% url 'add_expense' %}">Add expense</a>
+        </nav>
+    </header>
+    <main class="page">
+        {% if messages %}
+            {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">A little clarity for every month.</footer>
+</body>
+</html>

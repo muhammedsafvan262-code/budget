@@ -1,0 +1,46 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Monthly report | Budget Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">MONTHLY SUMMARY</p>
+        <h1>{{ month_name }} {{ year }}</h1>
+        <p class="muted">See how your spending compares with your income.</p>
+    </div>
+    <a class="button" href="{% url 'set_monthly_income' %}?month={{ month }}&year={{ year }}">Set income</a>
+</div>
+
+<form class="month-picker card" method="get">
+    <div class="form-field">
+        <label for="month">Month</label>
+        <select id="month" name="month">
+            {% for number, label in month_choices %}
+                <option value="{{ number }}" {% if number == month %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-field">
+        <label for="year">Year</label>
+        <input id="year" name="year" type="number" min="1900" max="9999" value="{{ year }}">
+    </div>
+    <button class="button" type="submit">Show month</button>
+</form>
+
+<section class="summary-grid" aria-label="Monthly totals">
+    <article class="summary-card"><span>Income</span><strong>{{ income|floatformat:2 }}</strong></article>
+    <article class="summary-card"><span>Total spent</span><strong>{{ spent|floatformat:2 }}</strong></article>
+    <article class="summary-card balance-card"><span>Money left</span><strong>{{ balance|floatformat:2 }}</strong></article>
+</section>
+
+<section class="card category-report">
+    <div class="section-heading">
+        <div><p class="eyebrow">SPENDING BREAKDOWN</p><h2>By category</h2></div>
+    </div>
+    {% for category in categories %}
+        <div class="category-total">
+            <span>{{ category.name }}</span>
+            <strong>{{ category.total|floatformat:2 }}</strong>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

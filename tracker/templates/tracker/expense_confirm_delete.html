@@ -1,0 +1,16 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Delete expense | Budget Tracker{% endblock %}
+{% block content %}
+<section class="card confirm-card">
+    <p class="eyebrow">REMOVE EXPENSE</p>
+    <h1>Delete this expense?</h1>
+    <p>Delete <strong>{{ expense.item_name }}</strong> for {{ expense.price|floatformat:2 }}?</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="button danger-button" type="submit">Yes, delete it</button>
+            <a class="text-link" href="{% url 'expense_list' %}">Keep expense</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
